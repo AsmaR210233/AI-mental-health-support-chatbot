@@ -1,0 +1,55 @@
+{
+    "intents": [
+      {
+        "tag": "greeting",
+        "patterns": ["hi", "hello", "hey", "good morning"],
+        "responses": ["Hello! How are you feeling today?", "Hi! I'm here to listen."]
+      },
+      {
+        "tag": "stress",
+        "patterns": ["I am stressed", "feeling pressure", "too much stress", "overthinking"],
+        "responses": [
+          "I'm sorry you're feeling stressed. Try taking slow deep breaths.",
+          "Stress can be tough. Would you like a small relaxation exercise?"
+        ]
+      },
+      {
+        "tag": "sadness",
+        "patterns": ["I feel sad", "feeling low", "I am depressed", "unhappy"],
+        "responses": [
+          "I'm really sorry you're feeling this way. You're not alone.",
+          "It's okay to feel sad sometimes. Talking about it can help."
+        ]
+      },
+      {
+        "tag": "anxiety",
+        "patterns": ["I feel anxious", "panic", "worried", "fear"],
+        "responses": [
+          "Anxiety can feel overwhelming. Try grounding yourself by focusing on your breath.",
+          "You're safe right now. Want to try a calming exercise?"
+        ]
+      },
+      {
+        "tag": "sleep",
+        "patterns": ["can't sleep", "insomnia", "sleep problem"],
+        "responses": [
+          "Sleep issues are common. Avoid screens before bedtime.",
+          "Try relaxing music or deep breathing before sleep."
+        ]
+      },
+      {
+        "tag": "goodbye",
+        "patterns": ["bye", "goodbye", "see you"],
+        "responses": ["Take care of yourself. I'm always here if you need support."]
+      },
+      {
+        "tag": "fallback",
+        "patterns": [],
+        "responses": [
+          "I'm here to listen. Can you tell me more?",
+          "I may not fully understand, but I care about how you feel."
+        ]
+      }
+    ]
+}
+  

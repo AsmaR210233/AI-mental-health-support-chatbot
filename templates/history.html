@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat History | MindCare AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --bg:#0f0c1a; --card:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.1); --purple:#a78bfa; --pink:#f472b6; --teal:#2dd4bf; --text:#e2d9f3; --muted:rgba(226,217,243,0.5); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    body::before { content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+      background:radial-gradient(ellipse at 20% 20%,rgba(167,139,250,0.1) 0%,transparent 50%); z-index:0; pointer-events:none; }
+    nav { position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between;
+      padding:16px 40px; border-bottom:1px solid var(--border); background:rgba(15,12,26,0.8); backdrop-filter:blur(10px); }
+    .brand { font-size:1.2rem; font-weight:700; background:linear-gradient(135deg,var(--purple),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-links { display:flex; gap:10px; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:0.85rem; padding:7px 14px; border-radius:20px; transition:all 0.3s; }
+    .nav-links a:hover { color:var(--text); background:var(--card); }
+    .main { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:40px; }
+    h2 { font-size:1.6rem; font-weight:700; margin-bottom:6px; }
+    h2 span { background:linear-gradient(135deg,var(--purple),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .msg-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 20px; margin-bottom:12px; display:flex; gap:14px; align-items:flex-start; }
+    .msg-card.user   { border-left:3px solid var(--purple); }
+    .msg-card.assistant { border-left:3px solid var(--teal); }
+    .msg-card.critical  { border-left:3px solid #f87171; background:rgba(239,68,68,0.05); }
+    .who { font-size:0.75rem; font-weight:600; margin-bottom:4px; }
+    .who.user-who { color:var(--purple); }
+    .who.bot-who  { color:var(--teal); }
+    .text { font-size:0.9rem; color:var(--text); line-height:1.6; white-space:pre-wrap; }
+    .meta { font-size:0.72rem; color:var(--muted); margin-top:6px; display:flex; gap:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.7rem; }
+    .badge-positive { background:rgba(45,212,191,0.2); color:#2dd4bf; }
+    .badge-negative { background:rgba(248,113,113,0.2); color:#f87171; }
+    .badge-neutral  { background:rgba(167,139,250,0.2); color:#a78bfa; }
+    .badge-critical { background:rgba(239,68,68,0.2);   color:#f87171; }
+    .empty { text-align:center; padding:60px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="brand">🧠 MindCare AI</div>
+  <div class="nav-links">
+    <a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="/chat"><i class="fa fa-comments"></i> Chat</a>
+    <a href="/logout" style="color:var(--pink);background:rgba(244,114,182,0.1)"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+<div class="main">
+  <h2>📖 <span>Chat History</span></h2>
+  <p style="color:var(--muted); margin-bottom:28px;">Your last 50 messages — {{ name }}</p>
+
+  {% if messages %}
+    {% for msg in messages %}
+    <div class="msg-card {{ msg.role }} {% if msg.sentiment == 'critical' %}critical{% endif %}">
+      <div style="flex:1;">
+        <div class="who {{ 'user-who' if msg.role == 'user' else 'bot-who' }}">
+          {{ '👤 You' if msg.role == 'user' else '🧠 MindCare AI' }}
+        </div>
+        <div class="text">{{ msg.message }}</div>
+        <div class="meta">
+          <span>{{ msg.timestamp[:16] if msg.timestamp else '' }}</span>
+          {% if msg.sentiment %}
+          <span class="badge badge-{{ msg.sentiment }}">{{ msg.sentiment }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <i class="fa fa-comments" style="font-size:3rem; margin-bottom:16px; display:block;"></i>
+      No chat history yet. <a href="/chat" style="color:var(--purple);">Start a conversation!</a>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat | MindCare AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --bg:#0f0c1a; --card:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.1); --purple:#a78bfa; --pink:#f472b6; --teal:#2dd4bf; --text:#e2d9f3; --muted:rgba(226,217,243,0.5); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    body::before { content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+      background: radial-gradient(ellipse at 20% 20%,rgba(167,139,250,0.12) 0%,transparent 50%),
+                  radial-gradient(ellipse at 80% 80%,rgba(244,114,182,0.08) 0%,transparent 50%);
+      z-index:0; pointer-events:none; }
+    nav { position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between;
+      padding:14px 32px; border-bottom:1px solid var(--border); background:rgba(15,12,26,0.85); backdrop-filter:blur(10px); flex-shrink:0; }
+    .brand { font-family:'Playfair Display',serif; font-size:1.2rem;
+      background:linear-gradient(135deg,var(--purple),var(--pink)); 
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-right { display:flex; gap:10px; align-items:center; }
+    .nav-right a { color:var(--muted); text-decoration:none; font-size:0.85rem; padding:6px 14px; border-radius:20px; transition:all 0.3s; }
+    .nav-right a:hover { color:var(--text); background:var(--card); }
+    .nav-right .logout { color:var(--pink); background:rgba(244,114,182,0.1); }
+    .layout { display:flex; flex:1; overflow:hidden; position:relative; z-index:1; }
+    /* Sidebar */
+    .sidebar { width:260px; flex-shrink:0; border-right:1px solid var(--border); background:rgba(255,255,255,0.02);
+      padding:20px 14px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+    .sidebar::-webkit-scrollbar { width:3px; }
+    .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:10px; }
+    .box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
+    .box h5 { font-size:0.82rem; font-weight:600; margin-bottom:10px; }
+    /* Mood */
+    .mood-opts { display:flex; justify-content:space-between; }
+    .mood-btn { font-size:1.4rem; background:none; border:2px solid transparent; border-radius:10px;
+      padding:5px; cursor:pointer; transition:all 0.2s; }
+    .mood-btn:hover,.mood-btn.active { border-color:var(--purple); background:rgba(167,139,250,0.15); transform:scale(1.15); }
+    .mood-label { text-align:center; font-size:0.75rem; color:var(--muted); margin-top:6px; min-height:16px; }
+    /* Sentiment bars */
+    .s-row { margin-bottom:8px; }
+    .s-head { display:flex; justify-content:space-between; font-size:0.73rem; color:var(--muted); margin-bottom:3px; }
+    .bar-bg { background:rgba(255,255,255,0.07); border-radius:10px; height:5px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:10px; transition:width 0.5s ease; width:0%; }
+    .bar-pos { background:linear-gradient(90deg,#2dd4bf,#34d399); }
+    .bar-neg { background:linear-gradient(90deg,#f87171,#fb923c); }
+    .bar-neu { background:linear-gradient(90deg,#a78bfa,#c084fc); }
+    .cur-sent { text-align:center; margin-top:10px; font-size:0.82rem; padding:6px; border-radius:8px; background:rgba(255,255,255,0.04); }
+    /* Helplines */
+    .hl-item { display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .hl-item:last-child { border-bottom:none; }
+    .hl-item i { color:var(--pink); width:14px; }
+    .hl-item strong { color:var(--text); }
+    /* Chat area */
+    .chat-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    .messages { flex:1; overflow-y:auto; padding:20px 24px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth; }
+    .messages::-webkit-scrollbar { width:4px; }
+    .messages::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.25); border-radius:10px; }
+    /* Bubbles */
+    .msg { display:flex; gap:10px; max-width:82%; animation:msgIn 0.3s ease; }
+    @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .msg.user { align-self:flex-end; flex-direction:row-reverse; }
+    .msg.bot  { align-self:flex-start; }
+    .avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0; }
+    .bot .avatar  { background:linear-gradient(135deg,var(--purple),var(--pink)); }
+    .user .avatar { background:rgba(255,255,255,0.1); }
+    .bubble { padding:11px 15px; border-radius:18px; font-size:0.91rem; line-height:1.6; }
+    .bot .bubble  { background:rgba(255,255,255,0.07); border:1px solid var(--border); border-bottom-left-radius:4px; white-space:pre-wrap; }
+    .user .bubble { background:linear-gradient(135deg,var(--purple),var(--pink)); color:white; border-bottom-right-radius:4px; }
+    .critical .bubble { background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
+    .ts { font-size:0.68rem; color:var(--muted); margin-top:3px; text-align:right; }
+    /* Typing */
+    .typing { display:none; align-self:flex-start; }
+    .typing .bubble { display:flex; gap:4px; align-items:center; padding:12px 16px; }
+    .dot { width:6px; height:6px; border-radius:50%; background:var(--muted); animation:bounce 1.2s infinite; }
+    .dot:nth-child(2){animation-delay:.2s} .dot:nth-child(3){animation-delay:.4s}
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+    /* Input */
+    .input-area { padding:14px 22px; border-top:1px solid var(--border); background:rgba(15,12,26,0.85); backdrop-filter:blur(10px); flex-shrink:0; }
+    .input-row { display:flex; gap:8px; align-items:center; background:rgba(255,255,255,0.07);
+      border:1px solid var(--border); border-radius:50px; padding:7px 7px 7px 18px; transition:border-color 0.3s; }
+    .input-row:focus-within { border-color:rgba(167,139,250,0.5); }
+    #msgInput { flex:1; background:none; border:none; outline:none; color:var(--text); font-size:0.93rem; font-family:'DM Sans',sans-serif; }
+    #msgInput::placeholder { color:var(--muted); }
+    .icon-btn { width:38px; height:38px; border-radius:50%; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; font-size:0.95rem; transition:all 0.2s; flex-shrink:0; }
+    #voiceBtn { background:rgba(167,139,250,0.15); color:var(--purple); }
+    #voiceBtn:hover { background:rgba(167,139,250,0.3); }
+    #voiceBtn.recording { background:rgba(239,68,68,0.3); color:#f87171; animation:pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    #sendBtn { background:linear-gradient(135deg,var(--purple),var(--pink)); color:white; }
+    #sendBtn:hover { transform:scale(1.08); box-shadow:0 4px 18px rgba(167,139,250,0.4); }
+    .hint { text-align:center; font-size:0.72rem; color:var(--muted); margin-top:6px; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="brand">🧠 MindCare AI</div>
+  <div class="nav-right">
+    <a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="/history"><i class="fa fa-history"></i> History</a>
+    <a href="/logout" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Mood -->
+    <div class="box">
+      <h5 style="color:var(--purple);">🎭 Current Mood</h5>
+      <div class="mood-opts">
+        <button class="mood-btn" onclick="setMood(this,'😊 Happy')"   title="Happy">😊</button>
+        <button class="mood-btn" onclick="setMood(this,'😐 Okay')"    title="Okay">😐</button>
+        <button class="mood-btn" onclick="setMood(this,'😢 Sad')"     title="Sad">😢</button>
+        <button class="mood-btn" onclick="setMood(this,'😠 Angry')"   title="Angry">😠</button>
+        <button class="mood-btn" onclick="setMood(this,'😰 Anxious')" title="Anxious">😰</button>
+      </div>
+      <div class="mood-label" id="moodLabel">Select your mood</div>
+    </div>
+
+    <!-- Sentiment -->
+    <div class="box">
+      <h5 style="color:var(--teal);">📊 Sentiment Analysis</h5>
+      <div class="s-row">
+        <div class="s-head"><span>😊 Positive</span><span id="posVal">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-pos" id="posBar"></div></div>
+      </div>
+      <div class="s-row">
+        <div class="s-head"><span>😔 Negative</span><span id="negVal">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-neg" id="negBar"></div></div>
+      </div>
+      <div class="s-row">
+        <div class="s-head"><span>😐 Neutral</span><span id="neuVal">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-neu" id="neuBar"></div></div>
+      </div>
+      <div class="cur-sent" id="curSent">Start chatting to see analysis</div>
+    </div>
+
+    <!-- Helplines -->
+    <div class="box" style="background:linear-gradient(135deg,rgba(244,114,182,0.12),rgba(167,139,250,0.08)); border-color:rgba(244,114,182,0.25);">
+      <h5 style="color:var(--pink);">🆘 Emergency Helplines</h5>
+      <div class="hl-item"><i class="fa fa-phone"></i><div><strong>iCall</strong><br>9152987821</div></div>
+      <div class="hl-item"><i class="fa fa-heart"></i><div><strong>Vandrevala</strong><br>1860-2662-345</div></div>
+      <div class="hl-item"><i class="fa fa-shield"></i><div><strong>NIMHANS</strong><br>080-46110007</div></div>
+      <div class="hl-item"><i class="fa fa-star"></i><div><strong>Snehi</strong><br>044-24640050</div></div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <!-- Load history -->
+      {% for msg in history %}
+      <div class="msg {{ msg.role if msg.role == 'user' else 'bot' }}">
+        <div class="avatar">{{ '👤' if msg.role == 'user' else '🧠' }}</div>
+        <div>
+          <div class="bubble">{{ msg.content }}</div>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not history %}
+      <div class="msg bot">
+        <div class="avatar">🧠</div>
+        <div>
+          <div class="bubble">Hello {{ name }}! I'm MindCare AI, your personal mental health companion 💙
+
+I'm here to listen, support and guide you — without judgment, any time you need.
+
+How are you feeling today? You can also select your mood on the left. 😊</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Typing -->
+    <div class="msg bot typing" id="typing">
+      <div class="avatar">🧠</div>
+      <div class="bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-row">
+        <input type="text" id="msgInput" placeholder="Share what's on your mind..."
+               onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); sendMsg(); }">
+        <button class="icon-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice input">
+          <i class="fa fa-microphone" id="micIcon"></i>
+        </button>
+        <button class="icon-btn" id="sendBtn" onclick="sendMsg()" title="Send">
+          <i class="fa fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="hint">Press Enter to send • 🎤 for voice (Chrome)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let counts = { positive:0, negative:0, neutral:0, critical:0 };
+  let currentMood = "";
+
+  function setMood(btn, label) {
+    document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMood = label;
+    document.getElementById("moodLabel").textContent = label;
+    fetch("/api/mood", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({mood: label}) });
+  }
+
+  function updateSentiment(s) {
+    if (s in counts) counts[s]++;
+    const total = Object.values(counts).reduce((a,b) => a+b, 0) || 1;
+    const pos = Math.round((counts.positive / total) * 100);
+    const neg = Math.round(((counts.negative + counts.critical) / total) * 100);
+    const neu = Math.round((counts.neutral / total) * 100);
+    document.getElementById("posBar").style.width = pos + "%";
+    document.getElementById("negBar").style.width = neg + "%";
+    document.getElementById("neuBar").style.width = neu + "%";
+    document.getElementById("posVal").textContent  = pos + "%";
+    document.getElementById("negVal").textContent  = neg + "%";
+    document.getElementById("neuVal").textContent  = neu + "%";
+    const labels = { positive:"😊 Feeling positive!", negative:"😔 Feeling low", neutral:"😐 Feeling neutral", critical:"🆘 Please seek help" };
+    const colors = { positive:"#2dd4bf", negative:"#f87171", neutral:"#a78bfa", critical:"#f87171" };
+    const el = document.getElementById("curSent");
+    el.textContent = labels[s] || "Analysing...";
+    el.style.color  = colors[s] || "var(--muted)";
+  }
+
+  async function sendMsg() {
+    const input = document.getElementById("msgInput");
+    const text  = input.value.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    input.value = "";
+    const typing = document.getElementById("typing");
+    typing.style.display = "flex";
+    scrollBottom();
+    try {
+      const res  = await fetch("/api/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ msg: text, mood: currentMood })
+      });
+      const data = await res.json();
+      typing.style.display = "none";
+      addMsg(data.reply, "bot", data.sentiment);
+      updateSentiment(data.sentiment);
+    } catch(e) {
+      typing.style.display = "none";
+      addMsg("Sorry, something went wrong. Please try again 😔", "bot", "negative");
+    }
+  }
+
+  function addMsg(text, who, sentiment) {
+    const msgs = document.getElementById("messages");
+    const div  = document.createElement("div");
+    div.className = `msg ${who} ${sentiment === "critical" ? "critical" : ""}`;
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    div.innerHTML = `
+      <div class="avatar">${who === "bot" ? "🧠" : "👤"}</div>
+      <div>
+        <div class="bubble">${text}</div>
+        <div class="ts">${now}</div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollBottom();
+  }
+
+  function scrollBottom() {
+    const msgs = document.getElementById("messages");
+    setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 80);
+  }
+
+  // Voice
+  let recognition = null, isRecording = false;
+  function toggleVoice() {
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      alert("Voice input is not supported. Please use Chrome.");
+      return;
+    }
+    if (isRecording) { recognition.stop(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = "en-US";
+    recognition.onstart = () => {
+      isRecording = true;
+      document.getElementById("voiceBtn").classList.add("recording");
+      document.getElementById("micIcon").className = "fa fa-stop";
+      document.getElementById("msgInput").placeholder = "🎤 Listening...";
+    };
+    recognition.onresult = (e) => {
+      document.getElementById("msgInput").value = e.results[0][0].transcript;
+    };
+    recognition.onend = () => {
+      isRecording = false;
+      document.getElementById("voiceBtn").classList.remove("recording");
+      document.getElementById("micIcon").className = "fa fa-microphone";
+      document.getElementById("msgInput").placeholder = "Share what's on your mind...";
+    };
+    recognition.onerror = recognition.onend;
+    recognition.start();
+  }
+
+  scrollBottom();
+</script>
+</body>
+</html>

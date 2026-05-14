@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up | MindCare AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+<div class="glass-box">
+  <h2>Create Account 🌱</h2>
+
+  <!-- Show error from Flask -->
+  {% if error %}
+  <p style="color:red; background:rgba(255,0,0,0.1); padding:10px; border-radius:8px;">
+    {{ error }}
+  </p>
+  {% endif %}
+
+  <form method="POST" action="/signup">
+    <input type="text"     name="name"     placeholder="Full Name" required>
+    <input type="email"    name="email"    placeholder="Email Address" required>
+
+    <div style="position:relative;">
+      <input type="password" name="password" id="password"
+             placeholder="Password" onkeyup="checkPassword()" required>
+      <span onclick="togglePassword()" id="eyeIcon"
+            style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;">
+        👁️
+      </span>
+    </div>
+
+    <p id="message"></p>
+    <button type="submit" id="submitBtn">Sign Up</button>
+  </form>
+
+  <p style="margin-top:15px;">
+    Already have an account? <a href="/login">Login</a>
+  </p>
+</div>
+
+<script>
+  function checkPassword() {
+    const password = document.getElementById("password").value;
+    const message  = document.getElementById("message");
+    const button   = document.getElementById("submitBtn");
+    const strong   = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+    if (password.length < 8) {
+      message.textContent = "❌ Minimum 8 characters required";
+      message.style.color = "red";
+      button.disabled = true;
+    } else if (!strong.test(password)) {
+      message.textContent = "⚠️ Weak password";
+      message.style.color = "orange";
+      button.disabled = true;
+    } else {
+      message.textContent = "✅ Strong password";
+      message.style.color = "green";
+      button.disabled = false;
+    }
+  }
+
+  function togglePassword() {
+    const pwd  = document.getElementById("password");
+    const icon = document.getElementById("eyeIcon");
+    if (pwd.type === "password") {
+      pwd.type = "text";
+      icon.textContent = "🙈";
+    } else {
+      pwd.type = "password";
+      icon.textContent = "👁️";
+    }
+  }
+</script>
+</body>
+</html>

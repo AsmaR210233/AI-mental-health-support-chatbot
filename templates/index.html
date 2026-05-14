@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MindcareAI – Mental Health Support</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      overflow-x: hidden;
+    }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+    .glass {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      padding: 40px;
+    }
+    .btn-custom {
+      border-radius: 30px;
+      padding: 12px 25px;
+      font-weight: 600;
+    }
+    .feature {
+      background: rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 20px;
+      transition: .3s;
+    }
+    .feature:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.3);
+    }
+    .wave {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark px-4">
+  <a class="navbar-brand fw-bold" href="/"><h2><b>🧠 MindcareAI</b></h2></a>
+  <div class="ms-auto">
+    <a href="/login"  class="btn btn-light btn-sm me-2">Login</a>
+    <a href="/signup" class="btn btn-warning btn-sm">Signup</a>
+  </div>
+</nav>
+
+<section class="hero container">
+  <div class="row w-100 align-items-center g-4">
+
+    <div class="col-md-6">
+      <div class="glass">
+        <h1 class="fw-bold">Your AI Companion for Mental Well-Being</h1>
+        <p class="mt-3">
+          MindcareAI listens, understands and supports your emotional health
+          using intelligent conversational AI.
+        </p>
+        <div class="mt-4">
+          <a href="/login"  class="btn btn-primary btn-custom me-2">
+            <i class="fa-solid fa-comments"></i> Start Chat
+          </a>
+          <a href="/signup" class="btn btn-success btn-custom">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </a>
+        </div>
+        <div class="mt-3">
+          <a href="/forgot" class="btn btn-light btn-sm btn-custom">
+            <i class="fa-solid fa-key"></i> Forgot Password?
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="feature">
+            <i class="fa-solid fa-brain fa-2x mb-2"></i>
+            <h6>AI Emotional Support</h6>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="feature">
+            <i class="fa-solid fa-lock fa-2x mb-2"></i>
+            <h6>Private & Secure</h6>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="feature">
+            <i class="fa-solid fa-clock fa-2x mb-2"></i>
+            <h6>24/7 Availability</h6>
+          </div>
+        </div>
+        {% if session.get("role") == "admin" %}
+        <div class="col-6">
+          <div class="feature text-center">
+            <i class="fa-solid fa-user-shield fa-2x mb-2"></i>
+            <h6>Admin Dashboard</h6>
+            <a href="/admin" class="btn btn-outline-light btn-sm mt-2">Access →</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<svg class="wave" viewBox="0 0 1440 320">
+  <path fill="#fff" fill-opacity="0.2"
+    d="M0,288L48,272C96,256,192,224,288,213.3C384,203,480,213,576,218.7C672,224,768,224,864,202.7C960,181,1056,139,1152,149.3C1248,160,1344,224,1392,256L1440,288L1440,320L0,320Z">
+  </path>
+</svg>
+
+</body>
+</html>

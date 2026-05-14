@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile | MindCare AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --bg:#0f0c1a; --card:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.1); --purple:#a78bfa; --pink:#f472b6; --teal:#2dd4bf; --text:#e2d9f3; --muted:rgba(226,217,243,0.5); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    body::before { content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+      background:radial-gradient(ellipse at 20% 20%,rgba(167,139,250,0.1) 0%,transparent 50%); z-index:0; pointer-events:none; }
+    nav { position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between;
+      padding:16px 40px; border-bottom:1px solid var(--border); background:rgba(15,12,26,0.8); backdrop-filter:blur(10px); }
+    .brand { font-size:1.2rem; font-weight:700; background:linear-gradient(135deg,var(--purple),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-links { display:flex; gap:10px; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:0.85rem; padding:7px 14px; border-radius:20px; transition:all 0.3s; }
+    .nav-links a:hover { color:var(--text); background:var(--card); }
+    .main { position:relative; z-index:1; max-width:600px; margin:60px auto; padding:0 40px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:36px; }
+    .avatar-big { width:80px; height:80px; border-radius:50%;
+      background:linear-gradient(135deg,var(--purple),var(--pink));
+      display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 20px; }
+    h2 { text-align:center; font-size:1.5rem; margin-bottom:4px; }
+    .email-lbl { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:28px; }
+    label { font-size:0.85rem; color:var(--muted); display:block; margin-bottom:6px; }
+    input[type=text] { width:100%; background:rgba(255,255,255,0.07); border:1px solid var(--border);
+      border-radius:10px; padding:12px 14px; color:var(--text); font-size:0.95rem; font-family:'DM Sans',sans-serif;
+      outline:none; transition:border-color 0.3s; margin-bottom:20px; }
+    input[type=text]:focus { border-color:rgba(167,139,250,0.5); }
+    .btn-save { width:100%; padding:13px; background:linear-gradient(135deg,var(--purple),var(--pink));
+      color:white; border:none; border-radius:12px; font-size:1rem; font-weight:600; cursor:pointer; transition:all 0.3s; font-family:'DM Sans',sans-serif; }
+    .btn-save:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(167,139,250,0.4); }
+    .success { background:rgba(45,212,191,0.15); border:1px solid rgba(45,212,191,0.3); color:#2dd4bf;
+      padding:10px 14px; border-radius:10px; margin-bottom:16px; font-size:0.9rem; text-align:center; }
+    .info-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+    .info-row:last-child { border-bottom:none; }
+    .info-key { color:var(--muted); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="brand">🧠 MindCare AI</div>
+  <div class="nav-links">
+    <a href="/dashboard"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="/chat"><i class="fa fa-comments"></i> Chat</a>
+    <a href="/logout" style="color:var(--pink);background:rgba(244,114,182,0.1)"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+<div class="main">
+  <div class="card">
+    <div class="avatar-big">👤</div>
+    <h2>{{ name }}</h2>
+    <div class="email-lbl">{{ user.email }}</div>
+
+    {% if success %}
+    <div class="success">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" action="/profile">
+      <label>Display Name</label>
+      <input type="text" name="name" value="{{ name }}" placeholder="Enter your name">
+      <button type="submit" class="btn-save">Save Changes</button>
+    </form>
+
+    <div style="margin-top:28px;">
+      <div class="info-row"><span class="info-key">Email</span><span>{{ user.email }}</span></div>
+      <div class="info-row"><span class="info-key">Role</span><span style="color:var(--purple);">{{ user.role }}</span></div>
+      <div class="info-row"><span class="info-key">Account Status</span><span style="color:var(--teal);">{{ user.status or 'approved' }}</span></div>
+      <div class="info-row"><span class="info-key">Joined</span><span>{{ user.created_at[:10] if user.created_at else '—' }}</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
